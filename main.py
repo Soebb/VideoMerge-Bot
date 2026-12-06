@@ -13,8 +13,9 @@ import random
 import asyncio
 from PIL import Image
 from configs import Config
-from pyromod import listen
-from pyrogram import Client, filters
+from pyromod import Client
+from pyromod.exceptions import ListenerTimeout
+from pyrogram import filters
 from helpers.markup_maker import MakeButtons
 from helpers.streamtape import UploadToStreamtape
 from helpers.clean import delete_all
@@ -29,7 +30,6 @@ from hachoir.metadata import extractMetadata
 from helpers.display_progress import progress_for_pyrogram, humanbytes
 from helpers.broadcast import broadcast_handler
 from helpers.ffmpeg import MergeVideo, generate_screen_shots, cult_small_video, get_audio_codec
-from asyncio.exceptions import TimeoutError
 from pyrogram.errors import FloodWait, UserNotParticipant, MessageNotModified
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, Message, CallbackQuery, InputMediaPhoto
 
@@ -437,7 +437,7 @@ async def callback_handlers(bot: Client, cb: CallbackQuery):
         if cb.data.split("_", 1)[-1] == "Yes":
             await cb.message.edit("Okay Unkil,\nSend me new file name!")
             try:
-                ask_: Message = await bot.listen(cb.message.chat.id, timeout=300)
+                ask_: Message = await bot.listen(chat_id=cb.message.chat.id, timeout=300)
                 if ask_.text:
                     ascii_ = e = ''.join([i if (i in string.digits or i in string.ascii_letters or i == " ") else "" for i in ask_.text])
                     new_file_name = f"{Config.DOWN_PATH}/{str(cb.from_user.id)}/{ascii_.replace(' ', '_').rsplit('.', 1)[0]}.{FormtDB.get(cb.from_user.id).lower()}"
@@ -445,7 +445,7 @@ async def callback_handlers(bot: Client, cb: CallbackQuery):
                     os.rename(merged_vid_path, new_file_name)
                     await asyncio.sleep(2)
                     merged_vid_path = new_file_name
-            except TimeoutError:
+            except ListenerTimeout:
                 await cb.message.edit("Time Up!\nNow I will upload file with default name.")
                 await asyncio.sleep(Config.TIME_GAP)
             except:
