@@ -17,7 +17,8 @@ class MergeError(RuntimeError):
 PROBE_FIELDS = (
     "codec_type,codec_name,profile,width,height,pix_fmt,level,sample_rate,"
     "channels,channel_layout,time_base,r_frame_rate,avg_frame_rate,"
-    "sample_aspect_ratio,field_order,bits_per_raw_sample,extradata_hash"
+    "sample_aspect_ratio,field_order,bits_per_raw_sample,extradata_hash,"
+    "color_range,color_space,color_transfer,color_primaries,chroma_location"
 )
 
 
