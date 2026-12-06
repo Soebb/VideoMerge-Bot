@@ -69,7 +69,8 @@ def _stream_signature(info):
         "codec_type", "codec_name", "profile", "width", "height", "pix_fmt",
         "level", "sample_rate", "channels", "channel_layout", "time_base",
         "r_frame_rate", "avg_frame_rate", "sample_aspect_ratio", "field_order",
-        "bits_per_raw_sample", "extradata_hash",
+        "bits_per_raw_sample", "extradata_hash", "color_range", "color_space",
+        "color_transfer", "color_primaries", "chroma_location",
     )
     return tuple((key, info.get(key)) for key in keys)
 
@@ -104,8 +105,11 @@ async def _stream_copy(paths, output_path, work_dir):
         "ffmpeg", "-hide_banner", "-nostdin", "-y",
         "-f", "concat", "-safe", "0", "-i", str(listing),
         "-map", "0:v:0", "-map", "0:a:0?",
-        "-c", "copy", "-movflags", "+faststart", str(output_path),
+        "-c", "copy",
     ]
+    if Path(output_path).suffix.lower() == ".mp4":
+        command.extend(["-movflags", "+faststart"])
+    command.append(str(output_path))
     return await _run(command)
 
 
