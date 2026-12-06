@@ -64,3 +64,11 @@ python -m unittest discover -s tests -v
 
 GitHub Actions runs the same tests on pushes to this development branch.
 
+
+
+## Telegram client dependencies
+
+- The bot uses [PyroTGFork](https://github.com/TelegramPlayground/PyroTGFork) `2.2.24.1` with its `fast` extra instead of the original Pyrogram distribution. The import namespace intentionally remains `pyrogram`, as specified by the fork's installation guide.
+- [Pyromod](https://github.com/usernein/pyromod) is pinned to its latest published release, `3.1.6`. The entry point imports `Client` from `pyromod` before importing the remaining Pyrogram-compatible symbols, as required by Pyromod's initialization guide.
+- The requirements order is intentional: Pyromod's dependency metadata names the original `pyrogram` distribution, so PyroTGFork is listed after Pyromod to put the fork's implementation last in the shared `pyrogram` import namespace.
+- The rename-file listener uses the current keyword-based API (`listen(chat_id=..., timeout=...)`) and catches `ListenerTimeout`, the exception raised by Pyromod when its configured timeout expires.
