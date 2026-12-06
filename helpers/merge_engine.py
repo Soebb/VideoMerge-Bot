@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -113,6 +114,18 @@ async def _stream_copy(paths, output_path, work_dir):
     return await _run(command)
 
 
+def _target_frame_rate(video_stream):
+    for key in ("avg_frame_rate", "r_frame_rate"):
+        value = video_stream.get(key)
+        try:
+            rate = float(Fraction(value))
+        except (ValueError, ZeroDivisionError, TypeError):
+            continue
+        if 1 <= rate <= 120:
+            return rate
+    return 30.0
+
+
 async def _normalize_and_concat(paths, probes, output_path):
     count = len(paths)
     first_video = probes[0]["video"]
@@ -120,6 +133,7 @@ async def _normalize_and_concat(paths, probes, output_path):
     height = max(2, int(first_video.get("height") or 720))
     width += width % 2
     height += height % 2
+    target_fps = _target_frame_rate(first_video)
 
     command = ["ffmpeg", "-hide_banner", "-nostdin", "-y"]
     for path in paths:
@@ -146,7 +160,7 @@ async def _normalize_and_concat(paths, probes, output_path):
             f"[{index}:v:0]"
             f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,"
-            f"setsar=1,fps=30,format=yuv420p,setpts=PTS-STARTPTS[v{index}]"
+            f"setsar=1,fps={target_fps:.6f},format=yuv420p,setpts=PTS-STARTPTS[v{index}]"
         )
         concat_inputs.append(f"[v{index}]")
 
