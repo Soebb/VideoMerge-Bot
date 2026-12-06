@@ -55,7 +55,7 @@ class MergeEngineIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(method, "stream-copy")
         self.assertTrue(Path(merged).is_file())
-        self.assertGreater(float(result["format"]["duration"]), 1.8)
+        self.assertGreater(float(result["duration"]), 1.8)
 
     async def test_mixed_clips_are_normalized_and_decodable(self):
         self.create_audio_video_clip(self.clip_a)
@@ -68,7 +68,7 @@ class MergeEngineIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(method, "normalized-reencode")
         self.assertTrue(Path(merged).is_file())
-        self.assertGreater(float(result["format"]["duration"]), 1.8)
+        self.assertGreater(float(result["duration"]), 1.8)
 
         probe = subprocess.run(
             [
