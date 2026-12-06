@@ -1,5 +1,6 @@
-pyrogram
-TgCrypto
+# Pyromod must precede PyroTGFork: Pyromod depends on the Pyrogram namespace,
+# and PyroTGFork must be installed last to provide that namespace.
+pyromod==3.1.6
 hachoir
 Pillow
 aiohttp
@@ -7,5 +8,5 @@ motor
 dnspython
 aiofiles
 psutil
-pyromod
 humanfriendly
+pyrotgfork[fast]==2.2.24.1
