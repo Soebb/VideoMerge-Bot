@@ -38,7 +38,7 @@ async def MergeVideo(vid_list: str, user_id: int, message: Message, format_: str
             f"Duration: {duration} seconds"
         )
         return merged_path
-    except (MergeError, OSError, asyncio.SubprocessError) as exc:
+    except (MergeError, OSError) as exc:
         print(f"Video merge failed for user {user_id}: {exc}")
         await message.edit("Failed to merge videos. The input files may be damaged or incompatible.")
         return None
