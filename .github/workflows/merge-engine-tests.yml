@@ -23,5 +23,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      - name: Install application dependencies
+        run: pip install -r requirements.txt
+      - name: Verify PyroTGFork and Pyromod integration
+        run: |
+          python -c "from pyromod import Client; from pyromod.exceptions import ListenerTimeout; from pyrogram import filters; assert callable(getattr(Client, 'listen', None)); print('Pyromod Client and PyroTGFork namespace loaded successfully')"
       - name: Run merge engine integration tests
         run: python -m unittest discover -s tests -v
